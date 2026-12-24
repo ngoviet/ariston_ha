@@ -5,7 +5,8 @@
 - Đăng nhập `POST accounts/login {"usr", "pwd"}` → `{"token": ...}`; mọi request sau gửi header
   `ar.authToken`.
 - Token hết hạn thì cloud trả **HTTP 405** (không phải 401) ⇒ đăng nhập lại một lần rồi gửi lại.
-- 404 = không có dữ liệu (không phải lỗi); 429 = bị giới hạn tần suất.
+- 404 = không có dữ liệu (không phải lỗi); 429 = bị giới hạn tần suất (~10 lượt / 10 phút, xem
+  `const.RATE_WINDOW_SECONDS`), không kèm `Retry-After`.
 - Lệnh ghi trả rỗng; muốn biết kết quả phải đọc lại `medPlantData`.
 - `busErrors` trả HTTP 500 từ 2026-10-22 ⇒ coi là tuỳ chọn.
 """
@@ -15,11 +16,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
+from collections import deque
 from typing import Any
 
 import aiohttp
 
-from .const import API_URL, REQUEST_TIMEOUT, USER_AGENT
+from .const import API_URL, RATE_WINDOW_SECONDS, REQUEST_TIMEOUT, USER_AGENT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,6 +56,24 @@ class AristonApi:
         self._base = base_url
         self._token: str | None = None
         self._login_lock = asyncio.Lock()
+        self._calls: deque[float] = deque()
+
+    def same_account(self, username: str, password: str) -> bool:
+        return (self._username, self._password) == (username, password)
+
+    # -- hạn mức ----------------------------------------------------------------
+
+    def calls_in_window(self) -> int:
+        """Số lượt cloud đã nhận trong cửa sổ hạn mức gần nhất."""
+        limit = time.monotonic() - RATE_WINDOW_SECONDS
+        while self._calls and self._calls[0] <= limit:
+            self._calls.popleft()
+        return len(self._calls)
+
+    def _count_call(self, status: int) -> None:
+        # Lượt bị 429 không bị cloud tính vào hạn mức.
+        if status != 429:
+            self._calls.append(time.monotonic())
 
     # -- tầng HTTP ------------------------------------------------------------
 
@@ -66,6 +87,7 @@ class AristonApi:
                     headers={"User-Agent": USER_AGENT},
                     timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
                 ) as resp:
+                    self._count_call(resp.status)
                     if resp.status in AUTH_STATUSES:
                         raise AristonAuthError(f"login rejected (HTTP {resp.status})")
                     if resp.status == 429:
@@ -98,6 +120,7 @@ class AristonApi:
                 headers={"User-Agent": USER_AGENT, "ar.authToken": self._token or ""},
                 timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
             ) as resp:
+                self._count_call(resp.status)
                 if resp.status in (401, 405):
                     if not retry:
                         raise AristonAuthError(f"{path}: token rejected after re-login")

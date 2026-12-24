@@ -30,7 +30,7 @@
       "init": {
         "title": "Options",
         "data": {
-          "scan_interval": "State poll interval (seconds)"
+          "scan_interval": "Poll interval while not heating (seconds)"
         }
       }
     }
@@ -62,7 +62,8 @@
       "energy_total": { "name": "Total energy (cloud)" },
       "energy_today": { "name": "Energy today (cloud)" },
       "time_program": { "name": "Weekly program" },
-      "plant_mode": { "name": "Plant mode (raw)" }
+      "plant_mode": { "name": "Plant mode (raw)" },
+      "last_update": { "name": "Last cloud update" }
     }
   },
   "services": {

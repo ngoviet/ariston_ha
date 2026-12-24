@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -46,6 +47,7 @@ async def async_setup_entry(
             EnergyTodaySensor(c),
             TimeProgramSensor(c),
             PlantModeSensor(c),
+            LastUpdateSensor(c),
         ]
     )
 
@@ -235,3 +237,24 @@ class PlantModeSensor(AristonEntity, SensorEntity):
         return {k: self.plant.get(k) for k in keys} | {
             "heating_rate": self.settings.get(SETTING_HEATING_RATE)
         }
+
+
+class LastUpdateSensor(AristonEntity, SensorEntity):
+    """Lần cuối đọc được trạng thái bình từ cloud: biết số đang hiện cũ bao lâu."""
+
+    _attr_translation_key = "last_update"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:cloud-clock"
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "last_update")
+
+    @property
+    def available(self) -> bool:
+        # Vẫn hiện khi các entity khác đã unavailable — để thấy mất cloud từ lúc nào.
+        return self.coordinator.last_read is not None
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self.coordinator.last_read

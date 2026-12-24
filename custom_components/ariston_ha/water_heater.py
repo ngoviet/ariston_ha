@@ -86,7 +86,8 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
                 new=temp,
                 old=self.plant.get("reqTemp"),
                 eco=bool(self.plant.get("eco")),
-            )
+            ),
+            plant={"reqTemp": float(temp)},
         )
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
@@ -94,15 +95,18 @@ class AristonWaterHeater(AristonEntity, WaterHeaterEntity):
         await self.coordinator.async_write_then_refresh(
             self.coordinator.api.async_set_mode(
                 self.coordinator.gw, new=mode, old=self.plant.get("mode")
-            )
+            ),
+            plant={"mode": mode},
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_write_then_refresh(
-            self.coordinator.api.async_set_power(self.coordinator.gw, True)
+            self.coordinator.api.async_set_power(self.coordinator.gw, True),
+            plant={"on": True},
         )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_write_then_refresh(
-            self.coordinator.api.async_set_power(self.coordinator.gw, False)
+            self.coordinator.api.async_set_power(self.coordinator.gw, False),
+            plant={"on": False},
         )

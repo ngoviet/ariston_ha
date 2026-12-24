@@ -30,6 +30,10 @@ class AristonEntity(CoordinatorEntity[AristonCoordinator]):
         )
 
     @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.is_fresh
+
+    @property
     def plant(self) -> dict[str, Any]:
         return self.coordinator.data.plant
 

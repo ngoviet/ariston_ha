@@ -75,7 +75,7 @@ khẩu** dùng trên app Ariston NET. Nếu tài khoản có nhiều bình hỗ 
 integration cho mỗi bình khác.
 
 Chu kỳ đọc trạng thái trực tiếp (nguồn, nhiệt độ, chế độ) chỉnh trong *Tuỳ chọn* của
-integration (mặc định 60 giây; cài đặt, lịch và điện năng đọc mỗi 30 phút).
+integration (mặc định 180 giây, đang đun thì 90 giây; cài đặt, lịch và điện năng đọc mỗi giờ).
 
 ## Thực thể
 
@@ -96,6 +96,7 @@ integration (mặc định 60 giây; cài đặt, lịch và điện năng đọ
 | Điện năng tích luỹ (cloud) | `sensor` | Số cloud, chỉ tham khảo |
 | Điện năng hôm nay (cloud) | `sensor` | Số cloud, chỉ tham khảo |
 | Lịch tuần | `sensor` | Số lượt/tuần; thuộc tính `schedule` & `plans` |
+| Lần đọc cloud gần nhất | `sensor` | Lúc đọc được trạng thái bình từ cloud |
 | Chế độ (thô) | `sensor` | Chẩn đoán: mode thô + các cờ |
 
 ## Dịch vụ
@@ -121,6 +122,10 @@ Mỗi ngày chỉ được nằm trong một plan (dịch vụ từ chối nếu
 - **Chỉ qua cloud** — cần Internet và cloud Ariston hoạt động; không có điều khiển local.
 - **Lệnh ghi được đọc lại để xác nhận** — sau mỗi lệnh, integration chờ vài giây rồi đọc lại
   bình nên trạng thái là dữ liệu cloud thật, không phải đoán lạc quan.
+- **Cloud chỉ cho khoảng 10 lượt gọi trong 10 phút** mỗi tài khoản (đo thật), tính chung mọi lần
+  đăng nhập. Integration tự đếm lượt và chừa phần cho lệnh điều khiển. Khi đọc lỗi thì giữ số cũ;
+  quá 15 phút không đọc được thì entity chuyển `unavailable`. *Lần đọc cloud gần nhất* cho biết
+  số đang hiện cũ bao lâu.
 - **Sensor điện năng chỉ tham khảo** — cloud cập nhật thưa; cho Energy dashboard hãy đo công
   suất tại ổ cắm.
 - **Số lỗi có thể unavailable** — endpoint `busErrors` của cloud đang trả HTTP 500; khi đó

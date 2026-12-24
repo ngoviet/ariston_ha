@@ -30,7 +30,7 @@
       "init": {
         "title": "Tuỳ chọn",
         "data": {
-          "scan_interval": "Chu kỳ đọc trạng thái (giây)"
+          "scan_interval": "Chu kỳ đọc khi không đun (giây)"
         }
       }
     }
@@ -62,7 +62,8 @@
       "energy_total": { "name": "Điện năng tích luỹ (cloud)" },
       "energy_today": { "name": "Điện năng hôm nay (cloud)" },
       "time_program": { "name": "Lịch tuần" },
-      "plant_mode": { "name": "Chế độ (thô)" }
+      "plant_mode": { "name": "Chế độ (thô)" },
+      "last_update": { "name": "Lần đọc cloud gần nhất" }
     }
   },
   "services": {

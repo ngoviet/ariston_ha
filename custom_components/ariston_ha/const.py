@@ -19,14 +19,28 @@ REQUEST_TIMEOUT = 30
 CONF_GATEWAY = "gw"
 CONF_SCAN_INTERVAL = "scan_interval"
 
-# Trạng thái bình (medPlantData) — automation PV cần thấy bật/tắt nhanh.
-DEFAULT_SCAN_INTERVAL = 60
-MIN_SCAN_INTERVAL = 30
+# Hạn mức cloud, đo thật 2026-12-24: ~10 lượt gọi trong cửa sổ TRƯỢT 10 phút, tính chung mọi token
+# (đăng nhập lại không né được); lượt bị 429 không tính thêm. Hỏi mỗi 60 s là chạm trần ⇒ cứ
+# 11–14 phút lại mù ≥ 5 phút.
+RATE_WINDOW_SECONDS = 600
+# Lượt đọc định kỳ dừng ở mức này, chừa phần còn lại cho lệnh ghi (bật/tắt, nhiệt đặt).
+READ_BUDGET = 8
+# Đọc phụ (cài đặt, lịch, điện năng, lỗi bus) chỉ chen vào khi cửa sổ còn rộng.
+SLOW_READ_BUDGET = 5
+
+# Chu kỳ đọc trạng thái bình khi không đun (3–4 lượt / 10 phút).
+DEFAULT_SCAN_INTERVAL = 180
+MIN_SCAN_INTERVAL = 60
 MAX_SCAN_INTERVAL = 600
+# Đang đun: nhiệt độ đổi nhanh ⇒ đọc dày hơn (6–7 lượt / 10 phút).
+HEATING_SCAN_INTERVAL = 90
 # Cài đặt, lịch tuần, điện năng, lỗi bus: đổi chậm, cloud cập nhật thưa.
-SLOW_INTERVAL = timedelta(minutes=30)
-# Bị HTTP 429 thì lùi hẳn một quãng trước khi hỏi lại.
-RATE_LIMIT_BACKOFF = timedelta(minutes=5)
+SLOW_INTERVAL = timedelta(minutes=60)
+SLOW_RETRY_INTERVAL = timedelta(minutes=10)
+# Bị HTTP 429 (vd. app trên điện thoại dùng hết hạn mức): thử lại sau chừng này.
+RATE_LIMIT_BACKOFF = timedelta(seconds=60)
+# Quá lâu không đọc được cloud ⇒ entity unavailable, không giữ số cũ như số thật.
+STALE_AFTER = timedelta(minutes=15)
 # Cloud cần vài giây trước khi medPlantData phản ánh lệnh vừa ghi.
 WRITE_SETTLE_SECONDS = 4
 

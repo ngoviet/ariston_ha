@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import AristonApi
+from .const import DOMAIN
 from .coordinator import AristonCoordinator
 from .services import async_setup_services
 
@@ -35,11 +36,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AristonConfigEntry) -> bool:
-    api = AristonApi(
-        async_get_clientsession(hass),
-        entry.data["username"],
-        entry.data["password"],
-    )
+    # Giữ client qua các lần thử lại / nạp lại entry: đăng nhập cũng tốn hạn mức cloud, và bộ đếm
+    # lượt gọi phải nhớ những lượt trước đó.
+    clients: dict[str, AristonApi] = hass.data.setdefault(DOMAIN, {})
+    api = clients.get(entry.entry_id)
+    if api is None or not api.same_account(entry.data["username"], entry.data["password"]):
+        api = clients[entry.entry_id] = AristonApi(
+            async_get_clientsession(hass),
+            entry.data["username"],
+            entry.data["password"],
+        )
     coordinator = AristonCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

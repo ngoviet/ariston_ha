@@ -20,6 +20,8 @@ from .entity import AristonEntity
 class AristonSwitchDescription(SwitchEntityDescription):
     is_on: Callable[[AristonCoordinator], bool | None]
     turn: Callable[[AristonCoordinator, bool], Awaitable[None]]
+    # Trường cloud đổi theo lệnh: ("plant" | "settings", tên trường)
+    field: tuple[str, str]
 
 
 def _anti_leg_is_on(c: AristonCoordinator) -> bool | None:
@@ -35,6 +37,7 @@ SWITCHES: tuple[AristonSwitchDescription, ...] = (
         icon="mdi:power",
         is_on=lambda c: (None if c.data.plant.get("on") is None else bool(c.data.plant.get("on"))),
         turn=lambda c, on: c.api.async_set_power(c.gw, on),
+        field=("plant", "on"),
     ),
     AristonSwitchDescription(
         key="eco",
@@ -42,6 +45,7 @@ SWITCHES: tuple[AristonSwitchDescription, ...] = (
         icon="mdi:leaf",
         is_on=lambda c: (None if c.data.plant.get("eco") is None else bool(c.data.plant.get("eco"))),
         turn=lambda c, on: c.api.async_set_eco(c.gw, on),
+        field=("plant", "eco"),
     ),
     AristonSwitchDescription(
         key="anti_legionella",
@@ -52,6 +56,7 @@ SWITCHES: tuple[AristonSwitchDescription, ...] = (
             c.gw, SETTING_ANTI_LEGIONELLA, 1.0 if on else 0.0,
             c.data.settings.get(SETTING_ANTI_LEGIONELLA),
         ),
+        field=("settings", SETTING_ANTI_LEGIONELLA),
     ),
 )
 
@@ -76,12 +81,14 @@ class AristonSwitch(AristonEntity, SwitchEntity):
     def is_on(self) -> bool | None:
         return self.entity_description.is_on(self.coordinator)
 
-    async def async_turn_on(self, **kwargs: Any) -> None:
+    async def _async_turn(self, on: bool) -> None:
+        group, name = self.entity_description.field
         await self.coordinator.async_write_then_refresh(
-            self.entity_description.turn(self.coordinator, True)
+            self.entity_description.turn(self.coordinator, on), **{group: {name: on}}
         )
 
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._async_turn(True)
+
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.async_write_then_refresh(
-            self.entity_description.turn(self.coordinator, False)
-        )
+        await self._async_turn(False)
