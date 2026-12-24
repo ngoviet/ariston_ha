@@ -3,3 +3,5 @@
 # 2026.9.4), so bumping this one line is how the suite moves to a new HA version.
 # `pytest` itself is left to PHACC, which pins the version it is built against.
 pytest-homeassistant-custom-component==0.13.367
+# PHACC vá habluetooth.util.recover_adapter; bản habluetooth mới hơn đã bỏ hàm này.
+habluetooth==7.1.2
