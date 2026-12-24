@@ -52,6 +52,7 @@ class MaxSetpointNumber(AristonEntity, NumberEntity):
             self.coordinator.api.async_set_plant_setting(
                 self.coordinator.gw, SETTING_MAX_TEMP, value,
                 self.settings.get(SETTING_MAX_TEMP),
-            )
+            ),
+            settings={SETTING_MAX_TEMP: float(value)},
         )
-        await self.coordinator.async_refresh_slow()
+        await self.coordinator.async_refresh_slow("settings")

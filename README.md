@@ -76,7 +76,8 @@ and password** you use in the Ariston NET app. If the account has more than one 
 heater, pick one; add the integration again for each additional heater.
 
 The poll interval for the live state (power, temperature, mode) is configurable in the
-integration's *Options* (default 60 s; settings, schedule and energy are read every 30 min).
+integration's *Options* (default 180 s, 90 s while heating; settings, schedule and energy are
+read hourly).
 
 ## Entities
 
@@ -97,6 +98,7 @@ integration's *Options* (default 60 s; settings, schedule and energy are read ev
 | Total energy (cloud) | `sensor` | Cloud figure, reference only |
 | Energy today (cloud) | `sensor` | Cloud figure, reference only |
 | Weekly program | `sensor` | Showers/week; `schedule` & `plans` attributes |
+| Last cloud update | `sensor` | When the heater state was last read from the cloud |
 | Plant mode (raw) | `sensor` | Diagnostic: raw mode + flags |
 
 ## Services
@@ -122,6 +124,10 @@ Each day may appear in only one plan (the service rejects duplicates). Use
 - **Cloud only** — needs internet and the Ariston cloud to be up; there is no local control.
 - **Writes are confirmed by read-back** — after each command the integration waits a few
   seconds and re-reads the heater, so the state reflects the cloud, not an optimistic guess.
+- **The cloud allows about 10 calls per 10 minutes** per account (measured), shared by every
+  login. The integration counts its calls and keeps some for commands. While reads fail it keeps
+  the last value; after 15 minutes without a successful read the entities become `unavailable`.
+  *Last cloud update* shows how old the values are.
 - **Energy sensors are reference only** — the cloud updates them coarsely; for the Energy
   dashboard, measure consumption at the socket instead.
 - **Error count can be unavailable** — the cloud `busErrors` endpoint has been returning

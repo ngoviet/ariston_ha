@@ -58,4 +58,10 @@ class AutoPowerOffSelect(AristonEntity, SelectEntity):
                 gw, int(option), old=prev_timer, prev_mode=prev_mode
             )
 
-        await self.coordinator.async_write_then_refresh(_do())
+        if option != OFF:
+            patch = {"mode": MODE_AUTO_POWER_OFF, "pwrOffTime": int(option)}
+        elif prev_mode == MODE_AUTO_POWER_OFF:
+            patch = {"mode": MODE_MANUAL}
+        else:
+            patch = {}
+        await self.coordinator.async_write_then_refresh(_do(), plant=patch)

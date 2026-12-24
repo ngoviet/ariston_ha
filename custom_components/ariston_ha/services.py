@@ -86,10 +86,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         await coordinator.async_write_then_refresh(
             coordinator.api.async_set_time_program(coordinator.gw, plans)
         )
-        await coordinator.async_refresh_slow()
+        await coordinator.async_refresh_slow("time_prog")
 
     async def refresh_time_program(call: ServiceCall) -> None:
-        await _coordinator(hass, call).async_refresh_slow()
+        await _coordinator(hass, call).async_refresh_slow("time_prog", "settings")
 
     hass.services.async_register(
         DOMAIN, "set_time_program", set_time_program, schema=SET_TIME_PROGRAM_SCHEMA
